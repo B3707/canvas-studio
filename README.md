@@ -7,6 +7,7 @@ One website, one studio per skill. Each studio has its own look and its own temp
 | `/` | Hub that links the skills | |
 | `/canvas/` | Canvas (16:9 or 9:16 explainer graphics) | 13 |
 | `/skylight/` | Skylight (9:16 podcast-clip graphics) | 8 |
+| `/eclipse/` | Eclipse (9:16 posters in black, white and one red) | 8 |
 Runs two ways: **locally** (`npm start`, Chrome renders the video) or **hosted on Vercel** (the visitor's own browser renders the video).
 
 ## Setup (once)
@@ -85,3 +86,6 @@ Vercel redeploys on every push to `main` (about a minute). No terminal? On githu
 
 ## Design credit
 The interface was redesigned with the unslop method by Damir Sokolovsky ([@heydamir](https://x.com/heydamir), CC BY 4.0). The hub's film strip is made of real frames rendered from the templates in `public/img/` (re-render them if you change a template).
+
+## Eclipse credits
+The Eclipse skill is by Final Phase (MIT, see `public/art/ECLIPSE-LICENSE.txt`). Its cut-out pictures in `public/art/` are CC0 or public domain; sources are listed in `public/art/CREDITS.txt`. The face cut-out, voice and sound steps of that skill need the local pipeline (Claude Code), so they are not templates here.
