@@ -13,15 +13,16 @@ function buildTpls(){if(document.body.classList.contains('render'))return;const 
  $('tpls').querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{S.tpl=b.dataset.k;S.t=0;resetParams();buildTpls();buildFields();draw()});
 }
 function fld(f,o,id){const v=o[f.k];
+ if(f.t=='list'||f.t=='tiers'||f.t=='icon')return `<div class="lst" id="${id}" role="group" aria-label="${esc(f.l)}"></div>`;
  if(f.t=='sel')return `<select id="${id}">${f.o.map(x=>`<option${x==v?' selected':''}>${x}</option>`).join('')}</select>`;
  if(f.t=='area')return `<textarea id="${id}">${esc(v)}</textarea>`;
  if(f.t=='num')return `<div class="rng"><input type="range" id="${id}" min="${f.min}" max="${f.max}" step="${f.step}" value="${v}"><output id="${id}o">${v}</output></div>`;
  if(f.t=='color')return `<input type="color" id="${id}" value="${v}">`;
  return `<input type="text" id="${id}" value="${esc(v)}">`}
 function section(fs,o,pre){return fs.map(f=>{const id=pre+f.k;return f.t=='chk'?`<label class="chk"><input type="checkbox" id="${id}"${o[f.k]?' checked':''}> ${f.l}</label>`:`<label for="${id}">${f.l}</label>${f.h?`<div class="msg">${f.h}</div>`:''}${fld(f,o,id)}`}).join('')}
-function wire(f,o,id){const el=$(id);el.oninput=el.onchange=e=>{const t=e.target;o[f.k]=f.t=='chk'?t.checked:f.t=='num'?+t.value:t.value;
+function wire(f,o,id){if(f.t=='list')return mountList(f,o,id);if(f.t=='tiers')return mountTiers(f,o,id);if(f.t=='icon')return mountIcon(f,o,id);const el=$(id);el.oninput=el.onchange=e=>{const t=e.target;o[f.k]=f.t=='chk'?t.checked:f.t=='num'?+t.value:t.value;
  if(f.t=='num')$(id+'o').textContent=t.value;if(f.k=='dur'){D=G.dur;S.t=Math.min(S.t,D)}draw()}}
-function buildFields(){const tf=T[S.tpl].fields;
+function buildFields(){if(typeof closeIP=='function')closeIP();const tf=T[S.tpl].fields;
  $('fields').innerHTML='<h2>Template</h2>'+section(tf,S.params,'f_')+'<h2>Style and export</h2>'+section(GF,G,'g_');
  tf.forEach(f=>wire(f,S.params,'f_'+f.k));GF.forEach(f=>wire(f,G,'g_'+f.k))}
 function fit(){
@@ -49,6 +50,7 @@ $('f169').onclick=()=>setFmt('16:9');$('f916').onclick=()=>setFmt('9:16');
 const PL='<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><path d="M4 2.5v11l9-5.5z"/></svg>',PA='<svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor"><rect x="3" y="2.5" width="3.5" height="11" rx="1"/><rect x="9.5" y="2.5" width="3.5" height="11" rx="1"/></svg>';
 function setPlay(){$('play').innerHTML=S.play?PA:PL;$('play').setAttribute('aria-label',S.play?'Pause':'Play')}
 $('play').onclick=()=>{S.play=!S.play;setPlay()};
+document.querySelector('.tl').addEventListener('wheel',e=>{e.preventDefault();S.play=false;setPlay();S.t=clamp(S.t+e.deltaY/800*D,0,D);draw()},{passive:false});
 $('scrub').oninput=e=>{S.play=false;setPlay();S.t=e.target.value/1000*D;draw()};
 $('accent').oninput=e=>{S.accent=e.target.value;draw();clearTimeout(window.__tt);window.__tt=setTimeout(buildTpls,200)};
 $('theme').onclick=()=>{const r=document.documentElement,d=getComputedStyle(r).colorScheme=='dark';r.dataset.theme=d?'light':'dark'};
@@ -61,7 +63,7 @@ let SERVER=false;const LS='canvasStudio.templates';
 const lsGet=()=>{try{return JSON.parse(localStorage.getItem(LS)||'[]')}catch(e){return[]}};
 async function getAll(){if(SERVER){try{return await(await fetch('/api/templates')).json()}catch(e){}}return lsGet()}
 const getList=async()=>(await getAll()).filter(x=>((x.data&&x.data.skill)||'canvas')==SKILL.id);
-function applyData(d,name){S.tpl=d.template||d.canvas_template;if(!T[S.tpl])S.tpl=SKILL.start;S.fmt=d.format;S.accent=d.accent;resetParams();Object.assign(S.params,d.params);Object.assign(G,d.global||{});D=G.dur;S.t=0;$('accent').value=S.accent;if(name)$('sname').value=name;buildTpls();buildFields();setFmt(S.fmt)}
+function applyData(d,name){S.tpl=d.template||d.canvas_template;if(!T[S.tpl])S.tpl=SKILL.start;S.fmt=d.format;S.accent=d.accent;resetParams();Object.assign(S.params,d.params);Object.assign(G,d.global||{});D=G.dur;S.t=0;$('accent').value=S.accent;if(SKILL.lock){S.fmt=SKILL.lock;$('f169').parentElement.style.display='none'}if(name)$('sname').value=name;buildTpls();buildFields();setFmt(S.fmt)}
 async function loadList(){const list=await getList();
  $('slist').innerHTML=list.length?list.map((t,i)=>`<button class="chip" data-i="${i}">${esc(t.name)}</button>`).join(''):'<span class="msg">No saved templates yet.</span>';
  $('slist').querySelectorAll('.chip').forEach(b=>b.onclick=()=>applyData(list[b.dataset.i].data,list[b.dataset.i].name))}
@@ -76,7 +78,9 @@ $('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const j=J
 
 // ---- in-browser MP4 export (used when there is no local server, e.g. on Vercel) ----
 const STAGE_CSS=SKILL.css;
-let FONTCSS='';
+let FONTCSS='';const ASSETD={};
+async function inlineAssets(){const us=[...new Set(($('stage').innerHTML.match(/\/(?:art|img)\/[\w.-]+\.(?:webp|png|jpg)/g))||[])];
+ await Promise.all(us.filter(u=>!ASSETD[u]).map(async u=>{const b=await(await fetch(u)).blob();ASSETD[u]=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.readAsDataURL(b)})}))}
 async function fontCss(){if(FONTCSS)return FONTCSS;
  const parts=await Promise.all(FONTFILES.map(async f=>{const b=new Uint8Array(await(await fetch(f.src)).arrayBuffer());let x='';for(let i=0;i<b.length;i+=0x8000)x+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
   return `@font-face{font-family:'${f.fam}';font-weight:${f.w};font-style:${f.st};src:url(data:font/woff2;base64,${btoa(x)}) format('woff2')}`}));
@@ -84,12 +88,12 @@ async function fontCss(){if(FONTCSS)return FONTCSS;
 function frameSvg(css,W,H){const st=$('stage'),w=document.createElement('div');
  w.setAttribute('xmlns','http://www.w3.org/1999/xhtml');w.className=st.classList.contains('tc')?'tc':'';
  w.style.cssText=`position:relative;overflow:hidden;width:${W}px;height:${H}px;background:${st.style.background};color:${st.style.color};font-family:${st.style.fontFamily};--tc:${G.tc}`;
- w.innerHTML=st.innerHTML;
+ let hh=st.innerHTML;for(const u in ASSETD)hh=hh.split(u).join(ASSETD[u]);w.innerHTML=hh;
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="${W}" height="${H}"><style>${css}</style>${new XMLSerializer().serializeToString(w)}</foreignObject></svg>`}
 async function exportInBrowser(m){
  if(!window.VideoEncoder||!window.Mp4Muxer)throw new Error('This browser can’t encode video. Use desktop Chrome or Edge.');
  const [W,H]=dims(),fps=+G.fps||30,total=Math.max(1,Math.round(D*fps)),sc=G.res=='720p'?1:1.5,OW=Math.round(W*sc),OH=Math.round(H*sc);
- m.textContent='Preparing fonts…';const css=STAGE_CSS+await fontCss();
+ m.textContent='Preparing fonts and images…';const css=STAGE_CSS+await fontCss();draw();await inlineAssets();
  let cfg=null;for(const [c,k] of [['avc1.640033','avc'],['avc1.64002A','avc'],['avc1.4d0028','avc'],['vp09.00.40.08','vp9']]){
   const conf={codec:c,width:OW,height:OH,bitrate:8e6,framerate:fps};try{if((await VideoEncoder.isConfigSupported(conf)).supported){cfg={conf,k};break}}catch(e){}}
  if(!cfg)throw new Error('No supported video codec in this browser. Try desktop Chrome or Edge.');
@@ -110,7 +114,7 @@ async function exportInBrowser(m){
 fetch('/api/templates').then(r=>{SERVER=r.ok&&(r.headers.get('content-type')||'').includes('json')}).catch(()=>{}).finally(loadList);
 if(location.search.includes('render=1'))document.body.classList.add('render');
 document.title=SKILL.name+' Studio';$('brand').innerHTML=SKILL.name+' Studio';if($('clk'))startClock($('clk'));setPlay();new ResizeObserver(()=>fit()).observe($('wrap'));$('tag').textContent=SKILL.tagline;
-$('nav').innerHTML='<a href="/">Home</a>'+SKILLS_INDEX.map(k=>`<a href="${k.href}"${k.id==SKILL.id?' aria-current="page"':''}>${k.name}</a>`).join('');
+buildSwitch($('nav'));
 $('accent').value=S.accent;
 resetParams();buildTpls();buildFields();setFmt(S.fmt);requestAnimationFrame(tick);
 window.__load=d=>{document.body.classList.add('render');S.tpl=d.template||d.canvas_template;S.fmt=d.format;S.accent=d.accent;resetParams();Object.assign(S.params,d.params);Object.assign(G,d.global||{});D=G.dur;S.play=false;fit();draw()};
