@@ -9,18 +9,18 @@
 <body>
 <div class="shell">
  <header class="top">
-  <div class="brandrow"><nav class="nav" id="nav" aria-label="Skills"></nav><h1 id="brand"></h1><p class="sub" id="tag"></p></div>
-  <div class="actions"><div class="clock" id="clock"><i>(local)</i><span id="clk"></span></div>
+  <div class="brandrow"><h1 id="brand"></h1><nav class="nav" id="nav" aria-label="Skills"></nav><p class="sub" id="tag"></p></div>
+  <div class="actions"><div class="clock" id="clock"><i>Local</i><span id="clk"></span></div>
    <div class="seg" role="group" aria-label="Format"><button id="f169" aria-pressed="true">16:9</button><button id="f916" aria-pressed="false">9:16</button></div>
-   <button class="btn alt" id="theme" aria-label="Toggle light or dark">Light / dark</button>
-   <button class="btn" id="exp">Export MP4 →</button>
+   <button class="btn alt" id="theme" aria-label="Toggle light or dark">Theme</button>
+   <button class="btn" id="exp">Export MP4</button>
   </div>
  </header>
  <div class="work">
-  <aside class="gallery"><h2>(templates)</h2><div class="tpls" id="tpls"></div></aside>
+  <aside class="gallery"><h2>Templates</h2><div class="tpls" id="tpls"></div></aside>
   <main class="center">
    <div class="stagewrap" id="wrap"><div class="frame" id="frame"><div id="stage"></div></div></div>
-   <div class="tl"><button class="play" id="play" aria-label="Pause"></button><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline"><output id="time">0.00 / 4.50 s</output></div>
+   <div class="tl"><button class="play" id="play" aria-label="Pause"></button><output id="time">00:00.00</output><input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Timeline"></div>
    <div class="msg status" id="emsg" role="status" aria-live="polite"></div>
    <details class="drawer">
     <summary>Save, share and JSON</summary>
