@@ -8,6 +8,7 @@ One website, one studio per skill. Each studio has its own look and its own temp
 | `/canvas/` | Canvas (16:9 or 9:16 explainer graphics) | 13 |
 | `/skylight/` | Skylight (9:16 podcast-clip graphics) | 8 |
 | `/eclipse/` | Eclipse (9:16 posters in black, white and one red) | 8 |
+| `/graphite/` | Graphite (grey graph-paper cards with real 3D objects, plus red-glow captions) | 10 |
 Runs two ways: **locally** (`npm start`, Chrome renders the video) or **hosted on Vercel** (the visitor's own browser renders the video).
 
 ## Setup (once)
@@ -89,3 +90,7 @@ The interface was redesigned with the unslop method by Damir Sokolovsky ([@heyda
 
 ## Eclipse credits
 The Eclipse skill is by Final Phase (MIT, see `public/art/ECLIPSE-LICENSE.txt`). Its cut-out pictures in `public/art/` are CC0 or public domain; sources are listed in `public/art/CREDITS.txt`. The face cut-out, voice and sound steps of that skill need the local pipeline (Claude Code), so they are not templates here.
+
+## Graphite credits
+The Graphite skill is by Final Phase (MIT, see `public/skills/GRAPHITE-LICENSE.txt`). Its 3D objects (price tag, calendar, phone, app tiles, clock, metal card, eyes) are built in code with three.js r186 (MIT, `public/vendor/three/`) and drawn in the browser. Fonts: Plus Jakarta Sans, Kaushan Script and Caveat Brush (SIL Open Font License). The speaker in Graphite's caption templates is a placeholder; the real take, voice cutting and music steps need the local pipeline (Claude Code).
+The local Chrome renderer needs WebGL for Graphite; `server.js` already starts Chrome with software WebGL.

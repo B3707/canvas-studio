@@ -29,11 +29,11 @@ async function render(id,data){
   const [W,H]=data.format==='16:9'?[1280,720]:[720,1280],total=Math.max(1,Math.round(dur*fps));
   const out=path.join(EXP,`${safe(data.template||data.canvas_template)}-${data.format.replace(':','x')}-${id}.mp4`);
   let p=null;
-  const browser=await puppeteer.launch({executablePath:exe,headless:true,args:['--no-sandbox']});
+  const browser=await puppeteer.launch({executablePath:exe,headless:true,args:['--no-sandbox','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist','--enable-webgl']});
   try{
     const page=await browser.newPage();await page.setViewport({width:W,height:H,deviceScaleFactor:scale});
     await page.goto(`http://127.0.0.1:${PORT}/${safe(data.skill||'canvas')}/?render=1`,{waitUntil:'load'});
-    await page.evaluate(d=>window.__load(d),data);
+    await page.evaluate(d=>window.__load(d),data);await page.evaluate(()=>window.__ready);
     await Promise.race([page.evaluate(()=>document.fonts.ready),new Promise(r=>setTimeout(r,6000))]);
     p=spawn(ff,['-y','-loglevel','error','-f','image2pipe','-framerate',String(fps),'-c:v','mjpeg','-i','-','-c:v','libx264','-pix_fmt','yuv420p','-crf','16','-preset','medium','-movflags','+faststart',out]);
     let err='',dead=false;p.stderr.on('data',d=>err+=d);p.stdin.on('error',()=>{dead=true});
