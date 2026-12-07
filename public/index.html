@@ -54,14 +54,14 @@ h1{font:400 clamp(40px,5.2vw,68px)/1.04 'Instrument Serif',Georgia,serif;letter-
 </style>
 </head>
 <body>
-<header class="navabs"><div class="wrap top"><a class="logo" href="/">Video Skills Studio</a><nav class="links" aria-label="Skills"><a href="/canvas/">Canvas</a><a href="/skylight/">Skylight</a><a href="/eclipse/">Eclipse</a></nav></div></header>
+<header class="navabs"><div class="wrap top"><a class="logo" href="/">Video Skills Studio</a><nav class="links" aria-label="Skills"><a href="/canvas/">Canvas</a><a href="/skylight/">Skylight</a><a href="/eclipse/">Eclipse</a><a href="/graphite/">Graphite</a></nav></div></header>
 <div class="prog" id="prog" aria-hidden="true"></div>
 <section class="hero" id="hero">
  <div class="pin">
   <div class="in">
     <h1>Edit video graphics as templates. Export them as MP4.</h1>
-    <p class="sub">Canvas, Skylight and Eclipse each come with their own captions, charts, callouts and posters. Change the words and colours, watch the motion, then render the video in your browser.</p>
-    <div class="act"><a class="btn" href="/canvas/">Open Canvas</a><a class="btn alt" href="/skylight/">Open Skylight</a><a class="btn alt" href="/eclipse/">Open Eclipse</a></div>
+    <p class="sub">Canvas, Skylight, Eclipse and Graphite each come with their own captions, charts, posters and 3D cards. Change the words and colours, watch the motion, then render the video in your browser.</p>
+    <div class="act"><a class="btn" href="/canvas/">Open Canvas</a><a class="btn alt" href="#skills">See all four studios</a></div>
     <div class="meta hint">Scroll to scrub the timeline</div>
   </div>
   <div class="stage" id="stage"><div class="playhead" id="ph" aria-hidden="true"><span id="tcnow">00:00.0</span></div>
@@ -73,7 +73,9 @@ h1{font:400 clamp(40px,5.2vw,68px)/1.04 'Instrument Serif',Georgia,serif;letter-
     <figure><img src="/img/sky-bars.webp" width="191" height="340" alt="Skylight bar chart template"><figcaption><b>00:16</b><span>Skylight bars</span></figcaption></figure>
     <figure><img src="/img/canvas-graph.webp" width="604" height="340" alt="Canvas climbing graph template"><figcaption><b>00:20</b><span>Canvas graph</span></figcaption></figure>
     <figure><img src="/img/ec-poster.webp" width="191" height="340" alt="Eclipse poster with a winged hourglass in front of a red disc"><figcaption><b>00:24</b><span>Eclipse poster</span></figcaption></figure>
-    <figure><img src="/img/ec-eclipse.webp" width="191" height="340" alt="Eclipse template, a black disc with a red glowing rim"><figcaption><b>00:28</b><span>Eclipse</span></figcaption></figure>
+    <figure><img src="/img/gr-clock.webp" width="191" height="340" alt="Graphite card with a 3D alarm clock on graph paper"><figcaption><b>00:28</b><span>Graphite clock</span></figcaption></figure>
+    <figure><img src="/img/gr-phone.webp" width="191" height="340" alt="Graphite card with a 3D phone showing a view counter"><figcaption><b>00:32</b><span>Graphite phone</span></figcaption></figure>
+    <figure><img src="/img/ec-eclipse.webp" width="191" height="340" alt="Eclipse template, a black disc with a red glowing rim"><figcaption><b>00:36</b><span>Eclipse</span></figcaption></figure>
   </div></div>
  </div>
 </section>
@@ -81,7 +83,7 @@ h1{font:400 clamp(40px,5.2vw,68px)/1.04 'Instrument Serif',Georgia,serif;letter-
 <div class="wrap foot"><span>Everything runs in your browser. Nothing is uploaded.</span><span>Export works best in desktop Chrome or Edge.</span></div>
 <script src="/shared/lib.js"></script>
 <script>
-const IMG={canvas:['/img/canvas-iconflow.webp',560,315,'Canvas icon flow template showing four steps'],skylight:['/img/sky-caption.webp',236,420,'Skylight caption template over a speaker'],eclipse:['/img/ec-poster.webp',236,420,'Eclipse poster template with a winged hourglass and a red disc']};
+const IMG={canvas:['/img/canvas-iconflow.webp',560,315,'Canvas icon flow template showing four steps'],skylight:['/img/sky-caption.webp',236,420,'Skylight caption template over a speaker'],eclipse:['/img/ec-poster.webp',236,420,'Eclipse poster template with a winged hourglass and a red disc'],graphite:['/img/gr-clock.webp',236,420,'Graphite card with a 3D alarm clock on graph paper']};
 document.getElementById('skills').innerHTML=SKILLS_INDEX.map(k=>{const i=IMG[k.id];return `<section class="skill"><div><span class="meta">${k.abilities.length} templates</span><h2>${k.name}</h2><p>${k.blurb}</p><div class="names">${k.abilities.join(', ')}</div><a class="open" href="${k.href}">Open ${k.name} studio</a></div><div class="shot"><img src="${i[0]}" width="${i[1]}" height="${i[2]}" alt="${i[3]}" loading="lazy"></div></section>`}).join('');
 document.querySelectorAll('.skill > div, .skill .shot').forEach((n,i)=>{n.classList.add('rv');if(n.classList.contains('shot'))n.style.transitionDelay='80ms'});
 
