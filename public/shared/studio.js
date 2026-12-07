@@ -9,6 +9,7 @@ function thumb(k,W,H){const p={};T[k].fields.forEach(f=>p[f.k]=f.v);let r;try{r=
  return `<div class="th" style="aspect-ratio:${W}/${H}"><div class="thin" style="width:${W}px;height:${H}px;background:${r.bg};color:${r.color};font-family:${FONTS[G.font]}">${r.html}</div></div>`}
 function buildTpls(){if(document.body.classList.contains('render'))return;const [W,H]=dims();
  $('tpls').innerHTML=Object.entries(T).map(([k,v])=>`<button class="tpl" data-k="${k}" aria-pressed="${k==S.tpl}">${thumb(k,W,H)}<b>${v.name}</b><span>${v.desc}</span></button>`).join('');
+ if(SKILL.after)$('tpls').querySelectorAll('.thin').forEach(n=>SKILL.after(n));
  $('tpls').querySelectorAll('.th').forEach(x=>{if(x.firstChild)x.firstChild.style.transform=`scale(${x.clientWidth/W})`});
  $('tpls').querySelectorAll('.tpl').forEach(b=>b.onclick=()=>{S.tpl=b.dataset.k;S.t=0;resetParams();buildTpls();buildFields();draw()});
 }
@@ -37,7 +38,7 @@ function draw(){
  const st=$('stage');st.style.background=G.bgOn?G.bg:r.bg;st.style.color=G.tcOn?G.tc:r.color;st.style.fontFamily=FONTS[G.font];
  st.classList.toggle('tc',G.tcOn);st.style.setProperty('--tc',G.tc);
  const ov=(G.vig?'<div style="position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at center,transparent 55%,rgba(0,0,0,.38) 100%)"></div>':'')+(G.grain?`<div style="position:absolute;inset:0;pointer-events:none;opacity:.2;mix-blend-mode:multiply;background:url('${GRAIN}')"></div>`:'');
- st.innerHTML=`<div style="position:absolute;inset:0;transform:scale(${G.size/100})">${r.html}</div>`+ov;
+ st.innerHTML=`<div style="position:absolute;inset:0;transform:scale(${G.size/100})">${r.html}</div>`+ov;if(SKILL.after)SKILL.after(st);
  $('scrub').value=Math.round(S.t/D*1000);$('time').innerHTML=`${tc(S.t)}<span>${tc(D)}</span>`;
  $('json').value=JSON.stringify({skill:SKILL.id,template:S.tpl,format:S.fmt,accent:S.accent,params:S.params,global:G},null,2);
 }
@@ -88,12 +89,12 @@ async function fontCss(){if(FONTCSS)return FONTCSS;
 function frameSvg(css,W,H){const st=$('stage'),w=document.createElement('div');
  w.setAttribute('xmlns','http://www.w3.org/1999/xhtml');w.className=st.classList.contains('tc')?'tc':'';
  w.style.cssText=`position:relative;overflow:hidden;width:${W}px;height:${H}px;background:${st.style.background};color:${st.style.color};font-family:${st.style.fontFamily};--tc:${G.tc}`;
- let hh=st.innerHTML;for(const u in ASSETD)hh=hh.split(u).join(ASSETD[u]);w.innerHTML=hh;
+ let hh=st.innerHTML;for(const u in ASSETD)hh=hh.split(u).join(ASSETD[u]);w.innerHTML=hh;{const lv=[...st.querySelectorAll('canvas')];[...w.querySelectorAll('canvas')].forEach((c,i)=>{const im=document.createElement('img');im.setAttribute('style',c.getAttribute('style')||'');im.setAttribute('width',c.getAttribute('width'));im.setAttribute('height',c.getAttribute('height'));im.setAttribute('src',lv[i].toDataURL('image/png'));c.replaceWith(im)})}
  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><foreignObject width="${W}" height="${H}"><style>${css}</style>${new XMLSerializer().serializeToString(w)}</foreignObject></svg>`}
 async function exportInBrowser(m){
  if(!window.VideoEncoder||!window.Mp4Muxer)throw new Error('This browser can’t encode video. Use desktop Chrome or Edge.');
  const [W,H]=dims(),fps=+G.fps||30,total=Math.max(1,Math.round(D*fps)),sc=G.res=='720p'?1:1.5,OW=Math.round(W*sc),OH=Math.round(H*sc);
- m.textContent='Preparing fonts and images…';const css=STAGE_CSS+await fontCss();draw();await inlineAssets();
+ if(SKILL.ready)await SKILL.ready;m.textContent='Preparing fonts and images…';const css=STAGE_CSS+await fontCss();draw();await inlineAssets();
  let cfg=null;for(const [c,k] of [['avc1.640033','avc'],['avc1.64002A','avc'],['avc1.4d0028','avc'],['vp09.00.40.08','vp9']]){
   const conf={codec:c,width:OW,height:OH,bitrate:8e6,framerate:fps};try{if((await VideoEncoder.isConfigSupported(conf)).supported){cfg={conf,k};break}}catch(e){}}
  if(!cfg)throw new Error('No supported video codec in this browser. Try desktop Chrome or Edge.');
@@ -118,6 +119,8 @@ buildSwitch($('nav'));
 $('accent').value=S.accent;
 resetParams();buildTpls();buildFields();setFmt(S.fmt);requestAnimationFrame(tick);
 window.__load=d=>{document.body.classList.add('render');S.tpl=d.template||d.canvas_template;S.fmt=d.format;S.accent=d.accent;resetParams();Object.assign(S.params,d.params);Object.assign(G,d.global||{});D=G.dur;S.play=false;fit();draw()};
+window.__ready=SKILL.ready||Promise.resolve();
+if(SKILL.ready)SKILL.ready.then(()=>{draw();buildTpls()});
 window.__frame=t=>{S.t=t;draw()};
 const NOSRV='Can’t reach the local server. Open http://localhost:5173 in your browser (not the HTML file), and keep the terminal running npm start.';
 if(location.protocol==='file:'){const w=document.createElement('div');w.className='msg';w.style.cssText='color:#c0392b;font-weight:600';w.textContent=NOSRV;document.querySelector('main').prepend(w)}

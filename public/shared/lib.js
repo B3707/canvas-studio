@@ -1,7 +1,8 @@
 const SKILLS_INDEX=[
  {id:'canvas',short:'Explainer graphics',name:'Canvas',href:'/canvas/',blurb:'Premium minimal explainer graphics for talking-head videos: big key words, icons, charts, quotes.',abilities:['Caption','Quote on blue','Versus card','Bar chart','Icon flow','Checklist','Donut','Tile grid','Climbing graph','Blue line','Counter','Roadmap','Line chart']},
  {id:'skylight',short:'Podcast-clip graphics',name:'Skylight',href:'/skylight/',blurb:'Premium 9:16 podcast-clip graphics: two-tier captions, name cards, light-paper animations, generated worlds.',abilities:['Two-tier caption','Name card','Bars','Threshold line','Orbs merge','Days','World','Callout']},
- {id:'eclipse',short:'Minimalist posters',name:'Eclipse',href:'/eclipse/',blurb:'Moving minimalist posters in black, white and one red: cut-out pictures, giant discs, timers and a single eclipse.',abilities:['Poster','Lamp','Timer','Giant word','Negative space','Multiply','Numbered discs','Eclipse']}
+ {id:'eclipse',short:'Minimalist posters',name:'Eclipse',href:'/eclipse/',blurb:'Moving minimalist posters in black, white and one red: cut-out pictures, giant discs, timers and a single eclipse.',abilities:['Poster','Lamp','Timer','Giant word','Negative space','Multiply','Numbered discs','Eclipse']},
+ {id:'graphite',short:'Grey-card reels with 3D',name:'Graphite',href:'/graphite/',blurb:'Grey graph-paper cards with a real 3D object on each, plus white captions with one red glowing word.',abilities:['Caption','Hard cut','Price tag','Free tag','Calendar','Phone views','App tiles','Clock','Metal card','Eyes']}
 ];
 const clamp=(x,a=0,b=1)=>Math.min(b,Math.max(a,x));
 const ease=x=>1-Math.pow(1-clamp(x),3);
